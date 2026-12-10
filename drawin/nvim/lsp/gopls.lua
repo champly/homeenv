@@ -1,7 +1,7 @@
 -- https://github.com/golang/tools/blob/master/gopls/doc/vim.md#custom-configuration
 return {
 	cmd = { "gopls" },
-	filetypes = { "go", "gomod", "gowork", "gotmpl" },
+	filetypes = { "go", "gomod", "gowork" },
 	settings = {
 		gopls = {
 			codelenses = {

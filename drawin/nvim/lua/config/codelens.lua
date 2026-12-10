@@ -10,7 +10,7 @@ local function go_test(command)
 	local arg = command.arguments[1]
 	if not arg.URI then return false end
 
-	local filepath = vim.uri_to_fname(arg.URI)
+	local filepath = vim.uri.to_fname(arg.URI)
 	local dir = filepath:match("(.*)/[^/]*$")
 
 	local test_cmd = ""
