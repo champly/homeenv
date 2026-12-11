@@ -8,16 +8,31 @@ local SHELL = "com.superlogical.terminal.shell"
 local TERMINAL = "com.superlogical.terminal"
 local BOUNDS = { 0.05, 0.05, 0.9, 0.9 }
 
--- open_layers returns the open popups by label, as
--- { layer_id, minimized }.
-local function open_layers()
+-- current_window returns the tab the action applies to: the one holding the
+-- focused block, or else the session's active tab.
+local function current_window(ctx)
 	local view = rex.session.view {}
-	local open = {}
 	for _, w in ipairs(view.windows or {}) do
 		for _, l in ipairs(w.layers or {}) do
-			if l.kind ~= "tiled" then
-				for _, b in ipairs(l.blocks or {}) do
-					open[b.label] = { layer_id = l.layer_id, minimized = l.state == "minimized" }
+			for _, b in ipairs(l.blocks or {}) do
+				if b.block_id == ctx.block_id then return view, w.window_id end
+			end
+		end
+	end
+	return view, view.active_window_id
+end
+
+-- open_layers returns the open popups of one tab by label, as
+-- { layer_id, minimized }.
+local function open_layers(view, window_id)
+	local open = {}
+	for _, w in ipairs(view.windows or {}) do
+		if w.window_id == window_id then
+			for _, l in ipairs(w.layers or {}) do
+				if l.kind ~= "tiled" then
+					for _, b in ipairs(l.blocks or {}) do
+						open[b.label] = { layer_id = l.layer_id, minimized = l.state == "minimized" }
+					end
 				end
 			end
 		end
@@ -71,7 +86,8 @@ end
 -- toggle implements the three states for one named popup, and returns
 -- whether it minimized the popup, with the layer's ID.
 local function toggle(ctx, name, command)
-	local layers = open_layers()
+	local view, window_id = current_window(ctx)
+	local layers = open_layers(view, window_id)
 	local open = layers[name]
 
 	-- Already open: minimize it, or bring it back
@@ -92,6 +108,7 @@ local function toggle(ctx, name, command)
 	local made, e = rex.session.new_layer {
 		bounds = BOUNDS,
 		focus = true,
+		window_id = window_id,
 		layout = rex.layout.block {
 			flavor = SHELL,
 			label = name,
@@ -133,7 +150,7 @@ function M.pick(name, title, items)
 
 			-- Only one open: toggle it without asking
 			if id == nil then
-				local open, count = open_layers(), 0
+				local open, count = open_layers(current_window(ctx)), 0
 				for item in pairs(commands) do
 					if open[item] ~= nil then
 						id = item
