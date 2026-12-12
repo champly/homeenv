@@ -1,7 +1,5 @@
 ---@diagnostic disable: undefined-global
 -- https://github.com/nvim-lua/completion-nvim/issues/337#issuecomment-765563829
--- Capture original diagnostic config once at file load time
-local original_diagnostic_config = nil
 local methods = vim.lsp.protocol.Methods
 
 -- Document highlight colors (set once globally, not per-attach)
@@ -46,7 +44,7 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		-- Keymaps
 		local diagnostics_group = vim.api.nvim_create_augroup("lsp_virtual_lines_" .. bufnr, { clear = true })
 		vim.keymap.set("n", "<leader>rn", vim.lsp.buf.rename, opts)
-		vim.keymap.set({ "v" }, "<leader>ca", vim.lsp.buf.code_action, opts)
+		vim.keymap.set("v", "<leader>ca", vim.lsp.buf.code_action, opts)
 
 		local preset_default = { jump = { reuse_win = false } }
 		local preset_ivy = { layout = { preset = "ivy" }, jump = { reuse_win = false } }
@@ -59,18 +57,18 @@ vim.api.nvim_create_autocmd("LspAttach", {
 		vim.keymap.set("n", "<leader>bl", function() Snacks.picker.lsp_symbols(preset_default) end, opts)
 
 		-- Virtual lines (inline diagnostics)
-		if not original_diagnostic_config then
-			original_diagnostic_config = vim.diagnostic.config()
-		end
 		vim.keymap.set("n", "<leader>do", function()
-			vim.diagnostic.config({ virtual_lines = { current_line = true }, virtual_text = false })
+			vim.diagnostic.show(nil, bufnr, nil, {
+				virtual_lines = { current_line = true },
+				virtual_text = false,
+			})
 			vim.api.nvim_clear_autocmds({ group = diagnostics_group, buffer = bufnr })
 			vim.api.nvim_create_autocmd("CursorMoved", {
 				group = diagnostics_group,
 				buffer = bufnr,
 				once = true,
 				callback = function()
-					vim.diagnostic.config(original_diagnostic_config)
+					vim.diagnostic.show(nil, bufnr, nil)
 				end,
 			})
 		end, { buffer = bufnr, desc = "Show diagnostics inline" })

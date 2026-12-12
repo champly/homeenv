@@ -11,6 +11,7 @@ return {
 				col = 0,
 			}
 		},
+		notifier = {},
 		picker = {
 			win = {
 				input = {

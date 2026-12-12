@@ -13,8 +13,9 @@ vim.keymap.set("n", "<leader>sl", function() require("persistence").load() end,
 vim.keymap.set("n", "<leader>ot", "<cmd>Obsidian today<cr>", { desc = "Obsidian Today", silent = true })
 
 -- loop set mouse mode
-vim.keymap.set("n", "<leader>sm", ":lua vim.opt.mouse = vim.opt.mouse._value == 'v' and 'a' or 'v'<CR>",
-	{ desc = "Toggle mouse mode", silent = true })
+vim.keymap.set("n", "<leader>sm", function()
+	vim.o.mouse = vim.o.mouse == "v" and "a" or "v"
+end, { desc = "Toggle mouse mode", silent = true })
 
 -- Call figlet
 -- brew install figlet

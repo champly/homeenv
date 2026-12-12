@@ -1,9 +1,3 @@
-local cache_root = vim.fn.stdpath("state") .. "/"
-local data_subs = { "undo" }
-for _, sub in ipairs(data_subs) do
-	vim.fn.mkdir(cache_root .. sub, "p")
-end
-
 -- disable_distribution_plugins
 vim.g.loaded_netrw             = 1
 vim.g.loaded_netrwPlugin       = 1
